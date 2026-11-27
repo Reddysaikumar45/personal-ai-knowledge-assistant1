@@ -23,7 +23,7 @@ The Personal AI Knowledge Assistant allows users to upload PDF documents and ask
 - Google Gemini API
 - Sentence Transformers
 - NumPy
-- PyMuPDF
+- pypdf
 - Retrieval-Augmented Generation (RAG)
 
 ## 📂 Project Structure
