@@ -67,44 +67,41 @@ def retrieve_relevant_chunks(
 # Generate answers using Google Gemini
 def generate_answer(question, retrieved_chunks, api_key):
 
-    # Initialize Gemini client
-    client = genai.Client(api_key=api_key)
-
-    # Extract relevant context with page numbers
-    context = "\n\n".join(
-        [
-            f"Page {chunk['page']}:\n{chunk['text']}"
-            for chunk in retrieved_chunks
-        ]
-    )
-
-    # Create prompt
-    prompt = f"""
-    You are a helpful Personal AI Knowledge Assistant.
-
-    Answer the user's question using ONLY the
-    provided document context.
-
-    DOCUMENT CONTEXT:
-    {context}
-
-    USER QUESTION:
-    {question}
-
-    INSTRUCTIONS:
-    1. Give a clear and simple answer.
-    2. Use the document context.
-    3. Mention relevant page numbers.
-    4. If the answer is not in the document,
-       clearly say that the information is unavailable.
-    """
-
-    # Generate Gemini response
     try:
+        client = genai.Client(api_key=api_key)
+
+        context = "\n\n".join(
+            [
+                f"Page {chunk['page']}:\n{chunk['text']}"
+                for chunk in retrieved_chunks
+            ]
+        )
+
+        prompt = f"""
+You are a helpful Personal AI Knowledge Assistant.
+
+Answer using only the document context below.
+
+DOCUMENT CONTEXT:
+{context}
+
+USER QUESTION:
+{question}
+
+Instructions:
+1. Give a clear and simple answer.
+2. Use only the provided document.
+3. Mention relevant page numbers.
+4. If the answer is unavailable, say so clearly.
+"""
+
         response = client.models.generate_content(
-            model="gemini-3.8-flash",
+            model="gemini-2.5-flash",
             contents=prompt
         )
+
+        if not response.text:
+            return "Gemini returned an empty response."
 
         return response.text
 
